@@ -1,7 +1,7 @@
 // RAA Quote to Buy case study. All words and images for /case-study/raa-quote-to-buy/ live here.
 // See ./types.ts (CaseStudySection) for what each field does.
 //
-// Source of truth: case-study-web-copy-v7.md and RAA-QTB-case-study-v8.pptx.
+// Source of truth: case-study-web-copy-v7.md and RAA-QTB-case-study-v9.pptx.
 // One section per slide, in deck order, with the words exactly as written there.
 // Images follow the deck's reading order on each slide.
 // Confidentiality: never add the unblurred journey explorer, Miro board screenshots,
@@ -45,6 +45,32 @@ export const raaQuoteToBuy: CaseStudyData = {
 			title: 'My design process',
 			text: 'The same six boxes. This one started with a business goal and a push for quick wins.',
 			link: { text: 'See my full design process', href: '/process/' },
+		},
+		{
+			label: '2  WHO + WHAT WE KNOW',
+			title: 'Where this work came from',
+			tracker: [2],
+			groups: [
+				{
+					heading: 'Our fortnightly roadmap meeting',
+					items: [
+						'I set it up and led it, with product, experience design and technology managers',
+						'We looked at the roadmap, product strategy and what was coming from the executive',
+						'We found overlaps between product streams, to share data and designers',
+						'We agreed resourcing and trade-offs, and what needed to pause',
+					],
+				},
+				{
+					heading: 'How Quote to Buy started',
+					items: [
+						'Growing online insurance sales came to us through this meeting',
+						'It went into the discovery backlog, ahead of the squad',
+						'The squads kept building other features in the meantime',
+						'We pulled designers, content and BAs from different squads for a two-week sprint',
+						'Service design helped feed the outputs back into the Quote to Buy squad',
+					],
+				},
+			],
 		},
 		{
 			label: '1  PROBLEM + SUCCESS',

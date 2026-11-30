@@ -1,7 +1,7 @@
 // RAA Travel case study. All words and images for /case-study/raa-travel/ live here.
 // See ./types.ts (CaseStudySection) for what each field does.
 //
-// Source of truth: case-study-web-copy-v7.md and RAA-Travel-case-study-v7.pptx.
+// Source of truth: case-study-web-copy-v7.md and RAA-Travel-case-study-v9.pptx.
 // One section per slide, in deck order, with the words exactly as written there.
 // Images follow the deck's reading order on each slide.
 import type { CaseStudyData } from './types';
@@ -47,7 +47,7 @@ export const raaTravel: CaseStudyData = {
 		{
 			label: 'HOW I WORK',
 			title: 'My design process',
-			text: 'I shared this in the design challenge. Both case studies follow these six boxes, and the situation decides where I start.',
+			text: 'These six boxes are my design process. The situation decides where I start.',
 			link: { text: 'See my full design process', href: '/process/' },
 		},
 		{
@@ -80,7 +80,7 @@ export const raaTravel: CaseStudyData = {
 		},
 		{
 			label: 'DESIGN SPRINT  DAY 1',
-			title: 'Then I ran a five-day design sprint',
+			title: 'Then we ran a five-day design sprint',
 			tracker: [1, 2, 3],
 			groups: [
 				{
@@ -208,7 +208,15 @@ export const raaTravel: CaseStudyData = {
 					items: [
 						'Took the sprint designs and iterated on what U1 found',
 						'Defined the flows with the BA, project manager and stakeholders',
-						'Tested the menu with a tree test (41) and card sort (15)',
+						'Information architecture: a Treejack tree test (41) and a card sort (15)',
+					],
+				},
+				{
+					heading: 'What changed',
+					items: [
+						'One central search, with filters after',
+						'Flights given their own path',
+						'A menu built from the tree test and card sort',
 					],
 				},
 				{
