@@ -1,0 +1,364 @@
+---
+/**
+ * One section of a slide-matched case study. See CaseStudySection in
+ * src/data/case-study/types.ts for the fields and the order they render in.
+ *
+ * Layout on wide screens:
+ * - With a decision log, the log sits beside the text and images go below.
+ * - With one or two images and some dot points, the images sit beside the text.
+ * - Otherwise the images go below in a two-column grid.
+ * Everything stacks on small screens. Images are never cropped.
+ */
+import type { CaseStudySection } from '../../data/case-study/types';
+import CaseStudyBlock from './CaseStudyBlock.astro';
+import CaseStudyFigure from './CaseStudyFigure.astro';
+import ProcessTracker from './ProcessTracker.astro';
+import { siteHref } from '../../config/draft';
+
+interface Props {
+	section: CaseStudySection;
+	id: string;
+}
+
+const { section, id } = Astro.props;
+const images = section.images ?? [];
+const log = section.decisionLog ?? [];
+const logHasHeadings = log.some((entry) => entry.heading);
+const hasGroups = (section.groups?.length ?? 0) > 0;
+const imagesBeside = log.length === 0 && hasGroups && images.length > 0 && images.length <= 2;
+const imagesBelow = images.length > 0 && !imagesBeside;
+---
+
+<section class="cs-sec" id={id} data-cs-spy data-section={id} aria-labelledby={`${id}-heading`}>
+	<p class="cs-sec-label">{section.label}</p>
+	<h2 class="cs-sec-title" id={`${id}-heading`}>{section.title}</h2>
+	{section.tracker && <ProcessTracker active={section.tracker} />}
+
+	<div class:list={['cs-sec-body', (imagesBeside || log.length > 0) && 'has-side']}>
+		<div class="cs-sec-text">
+			{section.text && <p class="cs-sec-line">{section.text}</p>}
+
+			{
+				section.link && (
+					<p class="cs-sec-link">
+						<a href={siteHref(section.link.href)}>{section.link.text}</a>
+					</p>
+				)
+			}
+
+			{section.quote && section.quoteFirst && <CaseStudyBlock block={{ type: 'quote', text: section.quote.text, cite: section.quote.cite }} />}
+
+			{
+				section.stat && (
+					<p class="cs-sec-stat">
+						<span class="cs-sec-stat-value">{section.stat.value}</span>
+						<span class="cs-sec-stat-label">{section.stat.label}</span>
+					</p>
+				)
+			}
+
+			{
+				section.groups?.map((group) => (
+					<div class="cs-sec-group">
+						<h3>{group.heading}</h3>
+						<ul>
+							{group.items.map((item) => (
+								<li>{item}</li>
+							))}
+						</ul>
+					</div>
+				))
+			}
+
+			{section.takeaway && <p class="cs-sec-takeaway">{section.takeaway}</p>}
+
+			{section.quote && !section.quoteFirst && <CaseStudyBlock block={{ type: 'quote', text: section.quote.text, cite: section.quote.cite }} />}
+		</div>
+
+		{
+			log.length > 0 && (
+				<aside class="cs-sec-log" aria-labelledby={`${id}-log`}>
+					<h3 id={`${id}-log`}>Decision log</h3>
+					{logHasHeadings ? (
+						log.map((entry) => (
+							<div class="cs-sec-log-entry">
+								{entry.heading && <h4>{entry.heading}</h4>}
+								<p>{entry.text}</p>
+							</div>
+						))
+					) : (
+						<ul>
+							{log.map((entry) => (
+								<li>{entry.text}</li>
+							))}
+						</ul>
+					)}
+				</aside>
+			)
+		}
+
+		{
+			imagesBeside && (
+				<figure class="cs-sec-gallery">
+					<div class="cs-sec-images">
+						{images.map((image) => (
+							<CaseStudyFigure image={image} />
+						))}
+					</div>
+					{section.caption && <figcaption>{section.caption}</figcaption>}
+				</figure>
+			)
+		}
+	</div>
+
+	{
+		section.cards && (
+			<ul class="cs-sec-cards">
+				{section.cards.map((card) => (
+					<li class="cs-sec-card">
+						<h3>{card.title}</h3>
+						<p>{card.text}</p>
+					</li>
+				))}
+			</ul>
+		)
+	}
+
+	{
+		imagesBelow && (
+			<figure class:list={['cs-sec-gallery', 'is-below', images.length === 1 && 'is-single']}>
+				<div class="cs-sec-images">
+					{images.map((image) => (
+						<CaseStudyFigure image={image} />
+					))}
+				</div>
+				{section.caption && <figcaption>{section.caption}</figcaption>}
+			</figure>
+		)
+	}
+</section>
+
+<style>
+	.cs-sec {
+		--cs-teal: #0f766e;
+		display: grid;
+		gap: 1.25rem;
+		padding: 3rem 0;
+		border-top: 1px solid var(--border);
+		scroll-margin-top: var(--cs-scroll-offset);
+	}
+
+	/* Teal text needs to be lighter on the dark theme to keep its contrast. */
+	:global(:root[data-theme='dark']) .cs-sec {
+		--cs-teal: #2dd4bf;
+	}
+
+	.cs-sec-label {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		/* Keeps the double space in labels like "2  WHO + WHAT WE KNOW". */
+		white-space: pre-wrap;
+		color: var(--cs-teal);
+	}
+
+	.cs-sec-title {
+		max-width: 32ch;
+		margin: -0.5rem 0 0;
+		font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+		line-height: 1.15;
+		letter-spacing: -0.04em;
+	}
+
+	.cs-sec-body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2rem;
+		margin-top: 0.75rem;
+	}
+
+	.cs-sec-text {
+		display: grid;
+		align-content: start;
+		gap: 1.5rem;
+		min-width: 0;
+		max-width: var(--draft-measure);
+	}
+
+	.cs-sec-line {
+		margin: 0;
+		font-size: 1.05rem;
+		line-height: 1.7;
+	}
+
+	.cs-sec-link {
+		margin: -0.75rem 0 0;
+		font-weight: 700;
+	}
+	.cs-sec-link a {
+		color: var(--foreground);
+		text-decoration: underline;
+		text-decoration-color: var(--cs-teal);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 4px;
+	}
+	.cs-sec-link a:hover {
+		color: var(--cs-teal);
+	}
+
+	/* ---------- Dot-point groups ---------- */
+	.cs-sec-group h3 {
+		margin: 0 0 0.5rem;
+		font-size: 0.95rem;
+		font-weight: 800;
+		letter-spacing: -0.005em;
+		color: var(--cs-teal);
+	}
+	.cs-sec-group ul,
+	.cs-sec-log ul {
+		margin: 0;
+		padding-left: 1.25rem;
+		list-style: disc;
+	}
+	.cs-sec-group li,
+	.cs-sec-log li {
+		margin-bottom: 0.4rem;
+		padding-left: 0.2rem;
+		font-size: 1rem;
+		line-height: 1.6;
+	}
+	.cs-sec-group li:last-child,
+	.cs-sec-log li:last-child {
+		margin-bottom: 0;
+	}
+	.cs-sec-group li::marker,
+	.cs-sec-log li::marker {
+		color: var(--muted-foreground);
+	}
+
+	/* ---------- Big number and takeaway ---------- */
+	.cs-sec-stat {
+		display: grid;
+		gap: 0.5rem;
+		margin: 0;
+	}
+	.cs-sec-stat-value {
+		font-size: clamp(3rem, 6vw, 4.5rem);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.04em;
+		color: var(--cs-teal);
+	}
+	.cs-sec-stat-label {
+		font-size: 1rem;
+		line-height: 1.55;
+		color: var(--muted-foreground);
+	}
+
+	.cs-sec-takeaway {
+		margin: 0;
+		font-size: clamp(1.25rem, 2vw, 1.55rem);
+		font-weight: 800;
+		line-height: 1.35;
+		letter-spacing: -0.02em;
+		color: var(--cs-teal);
+	}
+
+	/* ---------- Decision log ---------- */
+	.cs-sec-log {
+		align-self: start;
+		padding: 1.5rem;
+		border-radius: var(--draft-radius);
+		background: var(--muted);
+	}
+	.cs-sec-log h3 {
+		margin: 0 0 1rem;
+		font-size: 1.1rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+	}
+	.cs-sec-log-entry + .cs-sec-log-entry {
+		margin-top: 1rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--border);
+	}
+	.cs-sec-log h4 {
+		margin: 0 0 0.25rem;
+		font-size: 0.9rem;
+		font-weight: 800;
+		color: var(--cs-teal);
+	}
+	.cs-sec-log p {
+		margin: 0;
+		line-height: 1.55;
+	}
+
+	/* ---------- Reflection cards ---------- */
+	.cs-sec-cards {
+		display: grid;
+		gap: 1rem;
+		margin: 0.75rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.cs-sec-card {
+		padding: 1.5rem;
+		border-radius: var(--draft-radius);
+		background: var(--muted);
+	}
+	.cs-sec-card h3 {
+		margin: 0 0 0.5rem;
+		font-size: 1.1rem;
+		font-weight: 800;
+		line-height: 1.3;
+		letter-spacing: -0.02em;
+	}
+	.cs-sec-card p {
+		margin: 0;
+		font-size: 0.98rem;
+		line-height: 1.6;
+	}
+
+	/* ---------- Images: natural shape, never cropped, one shared caption ---------- */
+	.cs-sec-gallery {
+		min-width: 0;
+		margin: 0;
+	}
+	.cs-sec-gallery.is-below {
+		margin-top: 0.75rem;
+	}
+	.cs-sec-images {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
+		gap: 1.25rem;
+	}
+	.cs-sec-gallery > figcaption {
+		margin-top: 0.75rem;
+		font-size: 0.9rem;
+		line-height: 1.5;
+		color: var(--muted-foreground);
+	}
+
+	/* `cs` is the content column, set in CaseStudy.astro. */
+	@container cs (min-width: 30rem) {
+		.cs-sec-gallery.is-below:not(.is-single) .cs-sec-images {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@container cs (min-width: 46rem) {
+		.cs-sec-cards {
+			grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+		}
+	}
+
+	@container cs (min-width: 48rem) {
+		.cs-sec-body.has-side {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			gap: 3rem;
+		}
+	}
+</style>

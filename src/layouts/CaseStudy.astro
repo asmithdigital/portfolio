@@ -5,8 +5,11 @@
  * block and footer.
  *
  * All words and images come from one data file in src/data/case-study/.
- * Consecutive slides with the same stage label are grouped into one section (H2),
- * and each slide title is a subheading (H3).
+ * A data file uses one of two shapes:
+ * - `sections`: one section per deck slide, each with its own heading (H2) and
+ *   process tracker (see CaseStudySection.astro). Used by RAA Travel and Quote to Buy.
+ * - `slides`: consecutive slides with the same stage label are grouped into one
+ *   section (H2), and each slide title is a subheading (H3).
  */
 import Layout from './Layout.astro';
 import DraftHeader from '../components/draft/DraftHeader.astro';
@@ -15,6 +18,7 @@ import Lightbox from '../components/Lightbox.astro';
 import CaseStudyBanner from '../components/case-study/CaseStudyBanner.astro';
 import CaseStudyNav from '../components/case-study/CaseStudyNav.astro';
 import CaseStudySlide from '../components/case-study/CaseStudySlide.astro';
+import CaseStudySection from '../components/case-study/CaseStudySection.astro';
 import { siteHref } from '../config/draft';
 import type { CaseStudyData, CaseStudyNavSection, CaseStudySlide as Slide } from '../data/case-study/types';
 import { uniqueSlugger } from '../utils/slug';
@@ -32,7 +36,15 @@ type Section = CaseStudyNavSection & { items: { id: string; slide: Slide }[] };
 const slug = uniqueSlugger();
 const sections: Section[] = [];
 
-for (const slide of study.slides) {
+// Slide-matched pages: one menu entry per section, no subheadings.
+const deckSections = (study.sections ?? []).map((section) => ({ id: slug(section.title), section }));
+const navSections: CaseStudyNavSection[] = deckSections.length
+	? deckSections.map(({ id, section }) => ({ id, label: section.title, slides: [] }))
+	: sections;
+
+const closingHref = (href: string) => (href.startsWith('/') ? siteHref(href) : href);
+
+for (const slide of study.slides ?? []) {
 	const previous = sections[sections.length - 1];
 	const sameStage =
 		previous && previous.label === slide.stage.label && previous.number === slide.stage.number;
@@ -48,7 +60,13 @@ for (const slide of study.slides) {
 }
 ---
 
-<Layout title={study.meta.title} description={study.meta.description} ogType="article" showFooterCta={false}>
+<Layout
+	title={study.meta.title}
+	description={study.meta.description}
+	ogType="article"
+	showFooterCta={false}
+	noindex={study.hidden ?? false}
+>
 	<a class="skip-link" href="#main-content">Skip to content</a>
 	<div class="draft-page cs-page">
 		<div class="cs-header">
@@ -59,10 +77,32 @@ for (const slide of study.slides) {
 			<CaseStudyBanner banner={study.banner} />
 
 			<div class="cs-body">
-				<CaseStudyNav sections={sections} />
+				<CaseStudyNav sections={navSections} />
 
 				<div class="cs-content">
 					{study.intro && <p class="cs-intro">{study.intro}</p>}
+
+					{deckSections.map(({ id, section }) => <CaseStudySection section={section} id={id} />)}
+
+					{
+						study.closing && (
+							<section class="cs-closing" aria-labelledby="cs-closing-heading">
+								<h2 id="cs-closing-heading">{study.closing.heading}</h2>
+								<p>
+									{study.closing.items.map((item, index) => (
+										<>
+											{index > 0 && (
+												<span class="cs-closing-divider" aria-hidden="true">
+													|
+												</span>
+											)}
+											{item.href ? <a href={closingHref(item.href)}>{item.text}</a> : <span>{item.text}</span>}
+										</>
+									))}
+								</p>
+							</section>
+						)
+					}
 
 					{
 						sections.map((section) => (
@@ -171,6 +211,37 @@ for (const slide of study.slides) {
 
 	.cs-pager {
 		margin-top: 1rem;
+	}
+
+	.cs-closing {
+		padding: 3rem 0;
+		border-top: 1px solid var(--border);
+	}
+
+	.cs-closing h2 {
+		margin: 0 0 1rem;
+		font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+		line-height: 1.1;
+		letter-spacing: -0.04em;
+	}
+
+	.cs-closing p {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.75rem;
+		margin: 0;
+		font-size: 1.05rem;
+		line-height: 1.6;
+	}
+
+	.cs-closing a {
+		color: var(--foreground);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.cs-closing-divider {
+		color: var(--muted-foreground);
 	}
 
 	@media (min-width: 56.25rem) {

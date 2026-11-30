@@ -1,0 +1,88 @@
+---
+/**
+ * Six-pill process tracker: shows which boxes of the six-box design process a
+ * section covers. Active pills are filled teal; the rest are outlined.
+ *
+ * `active` lists the lit boxes, for example [1, 2, 3]. An empty list shows all six unlit.
+ * Screen readers hear "current" on lit pills, so colour is not the only signal.
+ * No JavaScript. On small screens the pills wrap onto more lines.
+ */
+import type { ProcessStep } from '../../data/case-study/types';
+
+interface Props {
+	active: ProcessStep[];
+}
+
+const { active } = Astro.props;
+
+const steps: { number: ProcessStep; label: string }[] = [
+	{ number: 1, label: 'Problem' },
+	{ number: 2, label: 'Who + know' },
+	{ number: 3, label: 'Journey' },
+	{ number: 4, label: 'Bet' },
+	{ number: 5, label: 'Ideas' },
+	{ number: 6, label: 'Test' },
+];
+---
+
+<ol class="cs-tracker" aria-label="Where this is in the design process">
+	{
+		steps.map((step) => {
+			const isActive = active.includes(step.number);
+			return (
+				<li class:list={['cs-tracker-pill', isActive && 'is-active']}>
+					<span class="cs-tracker-number">{step.number}</span> {step.label}
+					{isActive && <span class="draft-sr-only"> (current)</span>}
+				</li>
+			);
+		})
+	}
+</ol>
+
+<style>
+	.cs-tracker {
+		--cs-tracker-teal: #0f766e;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.cs-tracker-pill {
+		padding: 0.3rem 0.75rem;
+		border: 1px solid #d1d5db;
+		border-radius: 999px;
+		background: #ffffff;
+		color: #374151;
+		font-size: 0.8rem;
+		font-weight: 600;
+		line-height: 1.3;
+		white-space: nowrap;
+	}
+
+	.cs-tracker-number {
+		font-weight: 800;
+	}
+
+	.cs-tracker-pill.is-active {
+		border-color: var(--cs-tracker-teal);
+		background: var(--cs-tracker-teal);
+		color: #ffffff;
+	}
+
+	/* Dark theme: outlined pills take the page surface so they don't glare. */
+	:global(:root[data-theme='dark']) .cs-tracker-pill:not(.is-active) {
+		border-color: #4b5563;
+		background: transparent;
+		color: var(--muted-foreground);
+	}
+
+	/* Windows high contrast: keep the lit pills distinct without colour. */
+	@media (forced-colors: active) {
+		.cs-tracker-pill.is-active {
+			border-width: 3px;
+		}
+	}
+</style>

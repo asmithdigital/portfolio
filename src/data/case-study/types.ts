@@ -56,9 +56,52 @@ export type CaseStudySlide = {
 	imageLayout?: 'grid';
 };
 
+/** A box in the six-box design process. See src/components/case-study/ProcessTracker.astro. */
+export type ProcessStep = 1 | 2 | 3 | 4 | 5 | 6;
+
+/**
+ * One section of a slide-matched case study (one slide in the deck). Rendered by
+ * src/components/case-study/CaseStudySection.astro, in this order: label, heading,
+ * tracker, text, big number, dot-point groups, takeaway, quote, reflection cards,
+ * then images with one shared caption. The decision log sits beside the text.
+ */
+export type CaseStudySection = {
+	/** Small teal label above the heading, for example '2  WHO + WHAT WE KNOW'. */
+	label: string;
+	/** Section heading (H2). Also its entry in the "On this page" menu. */
+	title: string;
+	/** Boxes lit in the process tracker. `[]` shows the tracker with none lit. Leave out for no tracker. */
+	tracker?: ProcessStep[];
+	/** A single line of text under the heading. */
+	text?: string;
+	/** A link under the text. `href` is a site path without the base, for example '/process/'. */
+	link?: { text: string; href: string };
+	/** Big teal number with a line under it. */
+	stat?: { value: string; label: string };
+	/** Dot-point groups, each with a small teal label (H3). */
+	groups?: { heading: string; items: string[] }[];
+	/** Large teal line after the dot points. */
+	takeaway?: string;
+	quote?: { text: string; cite?: string };
+	/** Shows the quote before the dot-point groups instead of after them. */
+	quoteFirst?: boolean;
+	/**
+	 * Light grey "Decision log" card beside the text. Entries with a heading show as
+	 * heading and line; entries without one show as dot points.
+	 */
+	decisionLog?: { heading?: string; text: string }[];
+	/** Light grey lesson cards, side by side on wide screens. */
+	cards?: { title: string; text: string }[];
+	/** Every image needs alt text. The caption below is shared by all of them. */
+	images?: (CaseStudyImage & { alt: string })[];
+	caption?: string;
+};
+
 export type CaseStudyData = {
 	/** Page <title> and meta description. */
 	meta: { title: string; description: string };
+	/** Adds noindex. Keep the page out of the sitemap in astro.config.mjs too. */
+	hidden?: boolean;
 	banner: {
 		eyebrow: string;
 		title: string;
@@ -70,10 +113,20 @@ export type CaseStudyData = {
 		alt?: string;
 		/** CSS object-position for the cropped background, for example 'center top'. */
 		position?: string;
+		/** Name line under the role and dates. */
+		name?: string;
 	};
 	/** Opening paragraph under the banner, before the first section. */
 	intro?: string;
-	slides: CaseStudySlide[];
+	/** Slide-style content, grouped by stage. Use either `slides` or `sections`. */
+	slides?: CaseStudySlide[];
+	/** One section per deck slide, each with its own heading and process tracker. */
+	sections?: CaseStudySection[];
+	/**
+	 * "Thank you" block at the end. Items are shown in a row, split by a divider.
+	 * `href` is a site path without the base (for example '/'), or a mailto: link.
+	 */
+	closing?: { heading: string; items: { text: string; href?: string }[] };
 	/** Link to the other case study at the bottom of the page. `href` is a site path, without the base. */
 	related: { label: string; title: string; href: string };
 };
