@@ -35,7 +35,7 @@ export const caseStudies: CaseStudy[] = [
 		label: 'RAA Insurance',
 		title: 'Quote to buy: finding the real conversion blocker',
 		teaser:
-			'The business assumed people were dropping out at payment because of payment options. A design sprint built on five years of research showed the real blocker was member identity matching, and the roadmap changed.',
+			'The business assumed people were dropping out at payment because of payment options. A design sprint built on five years of research showed the real blocker was member identity matching, which fed into the roadmap.',
 		image: qtbSprintSketches,
 		alt: 'Four people standing at a design sprint wall, reviewing solution sketches together.',
 		href: '/case-study/raa-quote-to-buy/',
