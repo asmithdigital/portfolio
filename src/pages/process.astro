@@ -108,7 +108,7 @@ const guesses = [
 
 		<ProcessStage
 			number={1}
-			name="Kickoff"
+			name="Problem and success"
 			question="What are we trying to change, and for whom?"
 			activities={[
 				'Kickoff meeting',
@@ -179,15 +179,13 @@ const guesses = [
 
 		<ProcessStage
 			number={2}
-			name="Understand"
+			name="Who and what we know"
 			question="Who is struggling, where, and why?"
 			activities={[
 				'Evidence review',
 				'Stakeholder interviews',
 				'Customer interviews',
 				'Call recordings and shadowing',
-				'Current flow mapping',
-				'Journey mapping',
 			]}
 		>
 			<p>
@@ -201,6 +199,9 @@ const guesses = [
 				An interview gives me a lead, and the data confirms it. When two sources disagree, I find out why and use a
 				third source to settle it.
 			</p>
+		</ProcessStage>
+
+		<ProcessStage number={3} name="Journey and pain" activities={['Current flow mapping', 'Journey mapping']}>
 			<p>
 				Then I lay out the journey as customers actually experience it, not how the system thinks it works. For
 				each step I note what people are doing and feeling, and, alongside the engineer and business analyst, what
@@ -222,17 +223,10 @@ const guesses = [
 		</ProcessStage>
 
 		<ProcessStage
-			number={3}
-			name="Explore"
+			number={4}
+			name="Riskiest assumption and bet"
 			question="What are we betting on?"
-			activities={[
-				'How might we',
-				'Assumption mapping',
-				'Writing the hypothesis',
-				'Crazy 8s',
-				'Dot voting and decision log',
-				'Design sprints for big bets',
-			]}
+			activities={['How might we', 'Assumption mapping', 'Writing the hypothesis']}
 		>
 			<p class="process-stage-lead">Make the bet visible.</p>
 			<p>
@@ -290,6 +284,13 @@ const guesses = [
 				The "we're wrong if" line is what makes it scientific. We decide what failure looks like before we start,
 				so nobody can spin the result afterwards.
 			</p>
+		</ProcessStage>
+
+		<ProcessStage
+			number={5}
+			name="Ideas and screens"
+			activities={['Crazy 8s', 'Dot voting and decision log', 'Design sprints for big bets']}
+		>
 			<p>
 				Only then do we generate ideas. I use quick, structured methods like Crazy 8s (eight sketches in eight
 				minutes) so everyone's ideas count equally, and dot voting to choose. For big, risky decisions, I run a full
@@ -302,79 +303,89 @@ const guesses = [
 			</p>
 		</ProcessStage>
 
-		<ProcessStage
-			number={4}
-			name="Test"
-			question="Does it work for people?"
-			activities={[
-				'Choosing the method and fidelity',
-				'Usability testing',
-				'Tree testing',
-				'Testing AI with a person behind the scenes',
-				'Accessibility check',
-			]}
-		>
-			<p class="process-stage-lead">Check the bet cheaply, before it's built.</p>
-			<p>
-				I make the prototype only as real as the question needs. Rough sketches answer "is this the right idea?". A
-				clickable prototype answers "can people find their way?". Real content and real prices answer "do they
-				trust it?". A tree test answers "where does this belong in the menu?". For AI, a person quietly playing the
-				system answers "how should it behave?".
-			</p>
-			<p>
-				I plan, recruit and run the sessions, usually with five or six people from the group we're designing for,
-				including people who use assistive technology. I watch what people do, not what they say they like. The
-				product manager joins the sessions and the engineers observe when they can. Then we fix what failed and
-				retest with a smaller group. Accessibility gets checked before anything goes near a sprint.
-			</p>
-		</ProcessStage>
+		<section class="process-stage-group" aria-labelledby="stage-6">
+			<h2 id="stage-6" class="process-stage-title">
+				<span class="process-stage-number">6</span>
+				Test and measure
+			</h2>
 
-		<ProcessStage
-			number={5}
-			name="Deliver"
-			question="Are we building it well?"
-			activities={[
-				'Designing every state',
-				'Design system specs and tokens',
-				'Refinement walkthrough',
-				'Design QA',
-				'Release checkpoint',
-			]}
-		>
-			<p class="process-stage-lead">Build it the way it was tested.</p>
-			<p>
-				I stay in the squad through the build, working a sprint or two ahead. Before refinement, I design every
-				state: loading, error, empty and success, plus the awkward edge cases the engineers raise. The specs
-				reference the design system's components and design tokens, so engineers build from the same source of
-				truth. New components we've tested go back into the design system with their documentation and
-				accessibility notes.
-			</p>
-			<p>
-				When something has to give mid-sprint, I protect the customer outcome over pixels, and log the trade-off.
-				Once it's in a test environment, I check the build against the design. Before release, I confirm two
-				things: the baseline has been captured, and tracking works. Without them, we can't measure anything.
-			</p>
-		</ProcessStage>
+			<ProcessStage
+				level={3}
+				id="stage-6-test"
+				name="Test"
+				question="Does it work for people?"
+				activities={[
+					'Choosing the method and fidelity',
+					'Usability testing',
+					'Tree testing',
+					'Testing AI with a person behind the scenes',
+					'Accessibility check',
+				]}
+			>
+				<p class="process-stage-lead">Check the bet cheaply, before it's built.</p>
+				<p>
+					I make the prototype only as real as the question needs. Rough sketches answer "is this the right idea?". A
+					clickable prototype answers "can people find their way?". Real content and real prices answer "do they
+					trust it?". A tree test answers "where does this belong in the menu?". For AI, a person quietly playing the
+					system answers "how should it behave?".
+				</p>
+				<p>
+					I plan, recruit and run the sessions, usually with five or six people from the group we're designing for,
+					including people who use assistive technology. I watch what people do, not what they say they like. The
+					product manager joins the sessions and the engineers observe when they can. Then we fix what failed and
+					retest with a smaller group. Accessibility gets checked before anything goes near a sprint.
+				</p>
+			</ProcessStage>
 
-		<ProcessStage
-			number={6}
-			name="Measure and learn"
-			question="Did it work?"
-			activities={['Results against the baseline', 'Frontline check-in', 'Benchmarking', 'Playback', 'Looping back']}
-		>
-			<p>
-				A few weeks after release, we compare the main number against the baseline from kickoff and check that the
-				guardrails held. I also ask the frontline teams what they're hearing, because they often notice a change
-				before the dashboards do. Over time, regular benchmarking shows whether the experience is getting better or
-				worse.
-			</p>
-			<p>
-				Then we play it back: what we believed, what we did, what happened, and what's next. That decides where we
-				loop back to. If we had the wrong problem, back to understanding it. If we had the wrong idea, back to
-				exploring. If it worked, on to the next problem. The results go into the journey management platform, so
-				the whole organisation can see what changed.
-			</p>
-		</ProcessStage>
+			<ProcessStage
+				level={3}
+				id="stage-6-deliver"
+				name="Deliver"
+				question="Are we building it well?"
+				activities={[
+					'Designing every state',
+					'Design system specs and tokens',
+					'Refinement walkthrough',
+					'Design QA',
+					'Release checkpoint',
+				]}
+			>
+				<p class="process-stage-lead">Build it the way it was tested.</p>
+				<p>
+					I stay in the squad through the build, working a sprint or two ahead. Before refinement, I design every
+					state: loading, error, empty and success, plus the awkward edge cases the engineers raise. The specs
+					reference the design system's components and design tokens, so engineers build from the same source of
+					truth. New components we've tested go back into the design system with their documentation and
+					accessibility notes.
+				</p>
+				<p>
+					When something has to give mid-sprint, I protect the customer outcome over pixels, and log the trade-off.
+					Once it's in a test environment, I check the build against the design. Before release, I confirm two
+					things: the baseline has been captured, and tracking works. Without them, we can't measure anything.
+				</p>
+			</ProcessStage>
+
+			<ProcessStage
+				level={3}
+				id="stage-6-measure"
+				name="Measure and learn"
+				question="Did it work?"
+				activities={['Results against the baseline', 'Frontline check-in', 'Benchmarking', 'Playback', 'Looping back']}
+			>
+				<p>
+					A few weeks after release, we compare the main number against the baseline from kickoff and check that the
+					guardrails held. I also ask the frontline teams what they're hearing, because they often notice a change
+					before the dashboards do. Over time, regular benchmarking shows whether the experience is getting better or
+					worse.
+				</p>
+				<p>
+					Then we play it back: what we believed, what we did, what happened, and what's next. That decides where we
+					loop back to. If we had the wrong problem, back to understanding it. If we had the wrong idea, back to
+					exploring. If it worked, on to the next problem. The results go into the journey management platform, so
+					the whole organisation can see what changed.
+				</p>
+			</ProcessStage>
+		</section>
 
 		<section class="process-wide" aria-labelledby="bigger-picture-heading">
 			<div class="draft-article">

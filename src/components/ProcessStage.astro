@@ -3,26 +3,36 @@
  * One stage on the process page. On wide screens the summary (number, name,
  * key question, activities) sits in a sticky left column beside the story;
  * on phones it stacks above. The story goes in the default slot.
+ *
+ * Use level={3} for a part inside a larger stage (the stage itself supplies the
+ * h2 and number); the heading drops a level and the number is left out.
  */
 interface Props {
-	number: number;
+	/** Stage number, shown above the name. Leave out for a part of a stage. */
+	number?: number;
 	name: string;
-	question: string;
+	question?: string;
 	activities: string[];
+	/** Heading level for the stage name. */
+	level?: 2 | 3;
+	/** Heading id, used for aria-labelledby. Defaults to `stage-{number}`. */
+	id?: string;
 }
 
-const { number, name, question, activities } = Astro.props;
-const id = `stage-${number}`;
+const { number, name, question, activities, level = 2, id: idProp } = Astro.props;
+const id = idProp ?? `stage-${number}`;
+const Heading = `h${level}` as 'h2' | 'h3';
+const LabelHeading = `h${level + 1}` as 'h3' | 'h4';
 ---
 
-<section class="process-stage" aria-labelledby={id}>
+<section class:list={['process-stage', { 'process-stage-part': level === 3 }]} aria-labelledby={id}>
 	<div class="process-stage-aside">
-		<h2 id={id}>
-			<span class="process-stage-number">{number}</span>
+		<Heading id={id} class="process-stage-title">
+			{number !== undefined && <span class="process-stage-number">{number}</span>}
 			{name}
-		</h2>
-		<p class="process-stage-question"><em>{question}</em></p>
-		<h3 class="process-stage-label">Activities</h3>
+		</Heading>
+		{question && <p class="process-stage-question"><em>{question}</em></p>}
+		<LabelHeading class="process-stage-label">Activities</LabelHeading>
 		<ul class="process-stage-activities">
 			{activities.map((activity) => <li>{activity}</li>)}
 		</ul>
